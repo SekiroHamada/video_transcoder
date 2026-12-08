@@ -1,3 +1,0 @@
-/mnt/c/Users/SYED SAAD ALI/Downloads/CS/Video Streaming System/video_transcoder/build/CMakeFiles/transcoder_demo.dir
-/mnt/c/Users/SYED SAAD ALI/Downloads/CS/Video Streaming System/video_transcoder/build/CMakeFiles/edit_cache.dir
-/mnt/c/Users/SYED SAAD ALI/Downloads/CS/Video Streaming System/video_transcoder/build/CMakeFiles/rebuild_cache.dir
