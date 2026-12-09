@@ -1,4 +1,4 @@
-# Setup
+# File Transcoder Setup
 
 first install ubuntu (wsl) in powershell
 ```bash
@@ -13,7 +13,7 @@ sudo apt install build-essential cmake pkg-config ffmpeg libavformat-dev libavco
 
 now go inside your directory
 ```bash
-cd "/mnt/c/Users/SYED SAAD ALI/Downloads/CS/Video Streaming System/video_transcoder"
+cd "/mnt/c/Users/SYED SAAD ALI/Downloads/CS/Video Streaming System/video_transcoder/ffmpeg_transcoder"
 ```
 
 now build the transcoder
