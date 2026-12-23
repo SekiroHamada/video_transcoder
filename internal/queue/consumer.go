@@ -1,12 +1,13 @@
 package queue
 
 import (
-	"fmt"
-	"time"
-	"log"
 	"context"
+	"fmt"
+	"log"
+	"time"
 	"video_transcoder/internal/datatransfer"
 	"video_transcoder/internal/transcoder"
+
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
@@ -117,6 +118,11 @@ func (c *Consumer) Consume(ctx context.Context) error {
 				return fmt.Errorf("delivery channel closed")
 			}
 
+
+			//MAIN CODE WE NEED TO PUT IN OUR OWN MESSAGE QUEUE
+			//!!
+			//!!
+
 			//Download loop
 			var destDir, videoName string
 			var downloadErr error
@@ -175,6 +181,10 @@ func (c *Consumer) Consume(ctx context.Context) error {
 
 			// download->transcode->upload complete. delete the files
 			datatransfer.DeleteData(destDir)
+
+			//MAIN CODE END
+			//!!
+			//!!
 
 			//send acknowledgement
 			if err := msg.Ack(false); err != nil {
