@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"log"
 	"time"
-	"video_transcoder/internal/datatransfer"
-	"video_transcoder/internal/transcoder"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -118,73 +116,12 @@ func (c *Consumer) Consume(ctx context.Context) error {
 				return fmt.Errorf("delivery channel closed")
 			}
 
-
-			//MAIN CODE WE NEED TO PUT IN OUR OWN MESSAGE QUEUE
-			//!!
-			//!!
-
-			//Download loop
-			var destDir, videoName string
-			var downloadErr error
-			for attempt := 1; attempt <= 3; attempt++ {
-				destDir, videoName, downloadErr = datatransfer.Download(msg.Body)
-				if downloadErr == nil {
-					break
-				}
-				log.Printf("download attempt %d/3 failed: %v", attempt, downloadErr)
-				if attempt < 3 {
-					time.Sleep(time.Duration(attempt) * time.Second)
-				}
-			}
-			if downloadErr != nil {
-				datatransfer.DeleteData(destDir)
+			//send msg to function to get downloaded, transcoded, and uploaded
+			if err := processJob(msg.Body); err != nil {
+				log.Printf("job failed: %v", err)
 				_ = msg.Nack(false, false)
 				continue
 			}
-			
-			//Transcode loop
-			var transcodeErr error
-			for attempt := 1; attempt <= 3; attempt++ {
-				transcodeErr = transcoder.StartTranscoding(destDir, videoName)
-				if transcodeErr == nil {
-					break
-				}
-				log.Printf("transcode attempt %d/3 failed: %v", attempt, transcodeErr)
-				if attempt < 3 {
-					time.Sleep(time.Duration(attempt) * time.Second)
-				}
-			}
-			if transcodeErr != nil {
-				datatransfer.DeleteData(destDir)
-				_ = msg.Nack(false, false)
-				continue
-			}
-			
-			// Upload loop
-			var uploadErr error
-			for attempt := 1; attempt <= 3; attempt++ {
-				uploadErr = datatransfer.UploadData(destDir)
-				if uploadErr == nil {
-					break
-				}
-				log.Printf("upload attempt %d/3 failed: %v", attempt, uploadErr)
-				if attempt < 3 {
-					time.Sleep(time.Duration(attempt) * time.Second)
-				}
-			}
-			if uploadErr != nil {
-				datatransfer.DeleteData(destDir)
-				_ = msg.Nack(false, false)
-				continue
-			}
-
-
-			// download->transcode->upload complete. delete the files
-			datatransfer.DeleteData(destDir)
-
-			//MAIN CODE END
-			//!!
-			//!!
 
 			//send acknowledgement
 			if err := msg.Ack(false); err != nil {
