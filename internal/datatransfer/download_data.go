@@ -6,7 +6,8 @@ import (
 )
 
 func Download(body []byte) (destDir, videoName string, Error error){
-	return "wd", "v", nil
+	log.Printf("Received Message payload: %s",string(body));
+	return "", "", nil
 }
 
 

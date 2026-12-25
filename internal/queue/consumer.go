@@ -49,7 +49,7 @@ func connectOnce(url, queueName string) (*Consumer, error) {
 		return nil, fmt.Errorf("open channel: %w", err)
 	}
 
-	if _, err := ch.QueueDeclare(
+	if _, err := ch.QueueDeclarePassive(
 		queueName,
 		true,  // durable
 		false, // autoDelete
